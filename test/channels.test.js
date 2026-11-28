@@ -296,6 +296,12 @@ test("a Discord agent can have channels to itself, as well as or instead of answ
   assert.match(errorsFor(front("dedicated_channels: []\nrespond_to: []"))[0], /`respond_to` must be a list/);
   assert.match(errorsFor(front("dedicated_channels: [general]"))[0], /a numeric channel ID/);
   assert.match(errorsFor('type: telegram\nallow: "*"\ndedicated_channels: ["1"]')[0], /unknown field `dedicated_channels`/);
+
+  // Slack has them too.
+  const slack = 'type: slack\nallow: "*"\ndedicated_channels: [C012AB3CD]\nrespond_to: []';
+  assert.deepEqual(errorsFor(slack), []);
+  assert.deepEqual(channelSettings(readChannels({ "channels/c.md": file(slack) }).channels[0]).dedicatedChannels, ["C012AB3CD"]);
+  assert.match(errorsFor('type: slack\nallow: "*"\ndedicated_channels: [general]')[0], /a channel ID like C012AB3CD/);
 });
 
 test("a Discord agent can list channels it may post in on its own, with a limit of their own", () => {
@@ -310,7 +316,9 @@ test("a Discord agent can list channels it may post in on its own, with a limit 
 
   assert.match(errorsFor(front("send_to: [announcements]"))[0], /`send_to`: "announcements" must be a numeric channel ID/);
   assert.match(errorsFor(front(`send_to: ${ID}`))[0], /`send_to` must be a list/);
-  assert.match(errorsFor('type: slack\nallow: "*"\nsend_to: ["C012AB3CD"]')[0], /`send_to` isn't available on slack yet/);
+  assert.deepEqual(errorsFor('type: slack\nallow: "*"\nsend_to: ["C012AB3CD", "U012AB3CD"]'), []);
+  assert.match(errorsFor('type: slack\nallow: "*"\nsend_to: [general]')[0], /a channel ID like C012AB3CD, or a member ID/);
+  assert.match(errorsFor('type: slack\nallow: "*"\nsend_to: contacts')[0], /`send_to: contacts` isn't available on slack/);
   assert.match(errorsFor(front('send_to: "*"'))[0], /isn't available on discord; list where it can send/);
   assert.match(errorsFor(front("send_to: contacts"))[0], /`send_to: contacts` isn't available on discord/);
   assert.match(warningsFor(front("limits: {messages_sent_per_hour: 10}"))[0], /no effect without `send_to`/);

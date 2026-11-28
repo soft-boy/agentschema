@@ -191,8 +191,12 @@ You're in a team's Slack. Reply in the thread, and keep it brief.
 | | |
 |---|---|
 | **`channels`** | The channel IDs it may reply in, like `C012AB3CD` |
+| **`dedicated_channels`** | Channels it has to itself, where it answers every message, in one conversation that everyone shares. They work as they do on [`discord`](#discord), and `channels` doesn't limit them |
+| **`send_to`** | Channels it may post in, and members it may message, on its own. See [Sending on its own](#sending-on-its-own) |
 | **`allow`** | Member IDs, like `U012AB3CD` |
 | **Secrets** | `bot_token`, `signing_secret` |
+
+The default `scope` is `thread`, so each thread in a channel is a conversation of its own, and a host replies in the thread.
 
 ### `discord`
 
@@ -261,6 +265,7 @@ It's a list of places, in the form the channel uses:
 | Channel | A place | `contacts` | `"*"` |
 |---|---|---|---|
 | `discord` | A channel ID | No | No |
+| `slack` | A channel ID like `C012AB3CD`, or a member ID like `U012AB3CD` for a direct message | No | No |
 | `telegram` | A chat ID, negative for a group | Yes | No: a bot can only message chats that have started it |
 | `twilio` | A phone number like `+14155550123` | Yes | Yes, with a warning |
 | `email`, `sendgrid` | An email address, or `*@` and a domain for anyone there | Yes | Yes |

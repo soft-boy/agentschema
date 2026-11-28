@@ -101,6 +101,8 @@ const listOf = (check: Check): Check => (value) => {
 
 const PHONE = /^\+[1-9]\d{6,14}$/;
 const DISCORD_ID = /^\d{17,20}$/;
+const SLACK_MEMBER = /^[UW][A-Z0-9]{2,}$/;
+const SLACK_CHANNEL = /^[CG][A-Z0-9]{2,}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const EMAIL_ALLOW = matches(/^(\*|[^\s@]+)@[^\s@]+\.[^\s@]+$/, "an email address, or *@ and a domain");
@@ -169,9 +171,12 @@ export const CHANNEL_TYPES: Record<string, ChannelType> = {
     scopes: ["thread", "sender", "room"],
     approvals: ["deny", "sender"],
     hasGroups: true,
-    allow: matches(/^[UW][A-Z0-9]{2,}$/, "a member ID like U012AB3CD"),
+    allow: matches(SLACK_MEMBER, "a member ID like U012AB3CD"),
+    // A bot can post in a channel, or message a member directly, anywhere in its own workspace.
+    sendTo: { place: matches(/^[CGUW][A-Z0-9]{2,}$/, "a channel ID like C012AB3CD, or a member ID like U012AB3CD"), contacts: false, anyone: false },
     fields: {
-      channels: { check: listOf(matches(/^[CG][A-Z0-9]{2,}$/, "a channel ID like C012AB3CD")) },
+      channels: { check: listOf(matches(SLACK_CHANNEL, "a channel ID like C012AB3CD")) },
+      dedicated_channels: { check: listOf(matches(SLACK_CHANNEL, "a channel ID like C012AB3CD")) },
     },
   },
   discord: {

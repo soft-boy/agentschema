@@ -1,6 +1,6 @@
 {
   "name": "@soft-boy/agentschema",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Markdown based AI agent schema",
   "type": "module",
   "bin": {
